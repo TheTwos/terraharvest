@@ -1,2 +1,1 @@
-REPLACE_WITH_VALIDATION_KEY_FROM_DEVELOPER_PORTAL
-# Developer Portal > Domain > Validation — serve this exact file from domain root, then Validate.
+dcc9ef63fd401a4e45e4e52f67ccf151cb151828009b5033c82f8b26c86c233fa234c3e3a4f9c21e913f25ce3948cdeb1c1918c662d485df169573244c06cee4

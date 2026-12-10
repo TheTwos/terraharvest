@@ -1,2 +1,47 @@
-/* TerraHarvest Android-first */
-*{box-sizing:border-box}body{margin:0;font-family:system-ui,sans-serif;background:#eef2ec;color:#14261a;padding-bottom:84px}.phone{max-width:430px;margin:0 auto;background:#f6f7f2;min-height:100vh}header{position:sticky;top:0;z-index:10;background:#14532d;color:#fff;padding:12px 14px;display:flex;justify-content:space-between;align-items:center}button{min-height:48px;background:#f59e0b;border:0;padding:10px 14px;border-radius:12px;font-weight:800;cursor:pointer;width:100%}button.secondary{background:#e5e7eb}.card{background:#fff;border-radius:16px;padding:14px;margin:12px;box-shadow:0 2px 10px rgba(0,0,0,.06)}input,select,textarea{width:100%;min-height:48px;padding:10px;border:1px solid #d1d5db;border-radius:12px}textarea{min-height:80px}.chips{display:flex;gap:8px;overflow-x:auto;padding:8px 12px}.chip{white-space:nowrap;padding:10px 14px;border-radius:999px;background:#fff;border:1px solid #ddd}.chip.on{background:#14532d;color:#fff}.bottomnav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:430px;background:#fff;border-top:1px solid #ddd;display:flex;z-index:20}.bottomnav button{background:none;font-size:12px;padding:6px 2px}.badge{background:#dcfce7;padding:3px 8px;border-radius:999px;font-size:12px}.pill{background:#fef3c7;padding:3px 8px;border-radius:999px}.notice{background:#fff7ed;border:1px solid #fed7aa;padding:12px;margin:12px;border-radius:12px}.chat{height:52vh;overflow:auto}.msg{padding:10px 12px;border-radius:14px;margin:8px;max-width:80%}.msg.me{background:#dcfce7;margin-left:auto}.msg.them{background:#fff}
+
+:root{
+  --green-deep:#1B4332;
+  --green-primary:#1E6B3A;
+  --green-leaf:#2E7D32;
+  --green-light:#E8F5E9;
+  --green-mist:#F1F8E9;
+  --green-soft:#C8E6C9;
+  --gold:#C9A227;
+  --gold-soft:#FFF8E1;
+  --earth:#6D4C41;
+  --ink:#14261A;
+  --muted:#4A5D4E;
+  --card:#FFFFFF;
+  --line:#C8E6C9;
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--green-mist);color:var(--ink);padding-bottom:84px}
+.phone{max-width:430px;margin:0 auto;background:var(--green-mist);min-height:100vh}
+header{position:sticky;top:0;z-index:10;background:var(--green-deep);color:#fff;padding:12px 14px;display:flex;justify-content:space-between;align-items:center;box-shadow:0 2px 12px rgba(0,0,0,.18)}
+header b{color:#fff}
+button{min-height:48px;background:var(--green-primary);color:#fff;border:0;padding:10px 14px;border-radius:12px;font-weight:800;cursor:pointer;width:100%;letter-spacing:.2px}
+button:hover{background:var(--green-deep)}
+button.secondary{background:var(--card);color:var(--green-primary);border:2px solid var(--green-primary)}
+button.secondary:hover{background:var(--green-light)}
+button.gold{background:var(--gold);color:#14261A}
+.card{background:var(--card);border:1px solid var(--line);border-top:4px solid var(--green-leaf);border-radius:16px;padding:14px;margin:12px;box-shadow:0 2px 10px rgba(27,67,50,.07)}
+h1,h2,h3{color:var(--green-deep)}
+p,div,li{color:var(--ink)}
+input,select,textarea{width:100%;min-height:48px;padding:10px;border:1.5px solid var(--green-soft);border-radius:12px;background:#fff;color:var(--ink)}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--green-leaf);border-color:var(--green-leaf)}
+textarea{min-height:80px}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:8px 12px}
+.chip{white-space:nowrap;padding:10px 14px;border-radius:999px;background:#fff;border:1.5px solid var(--green-soft);color:var(--green-deep);font-weight:700}
+.chip.on{background:var(--green-primary);color:#fff;border-color:var(--green-primary)}
+.bottomnav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:430px;background:#fff;border-top:2px solid var(--green-soft);display:flex;z-index:20}
+.bottomnav button{background:none;color:var(--green-deep);font-size:12px;padding:6px 2px;border:0}
+.bottomnav button:hover{background:var(--green-light)}
+.badge{background:var(--green-light);color:var(--green-deep);padding:3px 8px;border-radius:999px;font-size:12px;font-weight:800;border:1px solid var(--green-soft)}
+.pill{background:var(--green-deep);color:#fff;padding:3px 8px;border-radius:999px;font-weight:800}
+.notice{background:var(--gold-soft);border:1.5px solid var(--gold);padding:12px;margin:12px;border-radius:12px;color:var(--ink)}
+.chat{height:52vh;overflow:auto}
+.msg{padding:10px 12px;border-radius:14px;margin:8px;max-width:80%}
+.msg.me{background:var(--green-light);margin-left:auto}
+.msg.them{background:#fff;border:1px solid var(--line)}
+a{color:var(--green-primary)}
+label{color:var(--muted);font-weight:700}

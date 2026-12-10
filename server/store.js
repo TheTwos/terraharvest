@@ -1,0 +1,1 @@
+const fs=require('fs'),path=require('path');const FILE=path.join(__dirname,'data.json');function load(){try{return JSON.parse(fs.readFileSync(FILE,'utf8'))}catch{return{orders:[],escrow_events:[],registrations:[],requests:[]}}}function save(d){fs.writeFileSync(FILE,JSON.stringify(d,null,2))}module.exports={load,save};

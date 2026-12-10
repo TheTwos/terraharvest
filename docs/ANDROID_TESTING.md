@@ -1,0 +1,11 @@
+# Android Testing Checklist
+- [ ] Open in Pi Browser on Android (not desktop Chrome)
+- [ ] Pi Sign-in works, username shows
+- [ ] Bottom nav reachable with thumb, all tabs scroll
+- [ ] Register Now: submit as Farmer → listing appears in Marketplace with TERRA-REG-xxx
+- [ ] Register as Buyer → request appears in Request Page
+- [ ] Request Page: Respond → Messages thread; Make Offer → Cart → Checkout
+- [ ] Add Cocoa to cart → Checkout → Pay with Pi → approve → complete → escrow held
+- [ ] Messages send, Notifications show, Wallet shows balance
+- [ ] Add to Home Screen installs PWA, opens standalone portrait
+- [ ] Testnet URL testnet.terraharvest.app vs Production app.terraharvest.app (separate apps)

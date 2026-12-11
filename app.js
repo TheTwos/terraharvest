@@ -5,7 +5,48 @@ let threads=[{name:'Seller - Cocoa order',msgs:[{me:false,txt:'Cocoa ready, 500k
 function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
 function upd(){var cc=document.getElementById('cartCount'); if(cc) cc.textContent=cart.length; var nc=document.getElementById('notifCount'); if(nc) nc.textContent=notifs.length; var ci=document.getElementById('cartItems'); if(ci){ if(cart.length===0){ci.innerHTML='Cart empty';} else {ci.innerHTML=cart.map(function(c,i){return '<div>'+esc(c.crop||c.name)+' - '+c.pricePi+' pi <button class="secondary" onclick="removeCart('+i+')">Remove</button></div>';}).join('');}}}
 function removeCart(i){cart.splice(i,1);upd();}
-function productVisual(name){var n=(name||'').toLowerCase(); var m=[['cocoa',['🍫','#6b3a1f']],['yam',['🍠','#e67e22']],['cassava',['🥔','#d9b382']],['maize',['🌽','#f1c40f']],['corn',['🌽','#f1c40f']],['tomato',['🍅','#e74c3c']],['pepper',['🌶','#c0392b']],['rice',['🍚','#f5e6b8']],['plantain',['🍌','#f9d423']],['banana',['🍌','#f9d423']],['palm',['🌴','#2ecc71']],['coffee',['☕','#8b4513']],['ginger',['🫚','#e67e22']],['onion',['🧅','#9b59b6']],['potato',['🥔','#d9b382']],['vegetable',['🥬','#27ae60']],['fruit',['🍎','#e74c3c']],['fish',['🐟','#3498db']],['tractor',['🚜','#1a8a3d']],['drone',['🛸','#2980b9']],['sprayer',['💦','#3498db']],['harvester',['🌾','#f39c12']],['plough',['🚜','#1a8a3d']],['harrow',['🚜','#1a8a3d']]]; for(var i=0;i<m.length;i++){if(n.indexOf(m[i][0])>=0) return m[i][1];} return ['🌾','#1a8a3d'];}
+function productVisual(name){var n=(name||'').toLowerCase();
+if(n.indexOf('pivot')>=0) return ['💧','#0ea5e9'];
+if(n.indexOf('trailer')>=0||n.indexOf('cart')>=0) return ['🚚','#ea580c'];
+if(n.indexOf('backhoe')>=0) return ['🚧','#f59e0b'];
+if(n.indexOf('loader')>=0) return ['🚜','#1a8a3d'];
+if(n.indexOf('tractor')>=0) return ['🚜','#1a8a3d'];
+if(n.indexOf('drone')>=0) return ['🛸','#2980b9'];
+if(n.indexOf('boom sprayer')>=0||n.indexOf('knapsack')>=0||n.indexOf('sprayer')>=0) return ['💦','#3498db'];
+if(n.indexOf('spreader')>=0) return ['💦','#3498db'];
+if(n.indexOf('ridger')>=0) return ['🪏','#92400e'];
+if(n.indexOf('disc harrow')>=0||n.indexOf('tine harrow')>=0||n.indexOf('harrow')>=0) return ['⚙️','#64748b'];
+if(n.indexOf('plough')>=0) return ['🪏','#92400e'];
+if(n.indexOf('rotavator')>=0||n.indexOf('tiller')>=0) return ['⚙️','#64748b'];
+if(n.indexOf('leveller')>=0) return ['📏','#0f766e'];
+if(n.indexOf('bed former')>=0) return ['🪏','#92400e'];
+if(n.indexOf('drill')>=0||n.indexOf('planter')>=0||n.indexOf('transplanting')>=0) return ['🌱','#16a34a'];
+if(n.indexOf('mulcher')>=0||n.indexOf('brush')>=0||n.indexOf('cutter')>=0) return ['✂️','#dc2626'];
+if(n.indexOf('combine')>=0) return ['🌾','#f59e0b'];
+if(n.indexOf('maize sheller')>=0) return ['🌽','#f1c40f'];
+if(n.indexOf('groundnut')>=0) return ['🥜','#a16207'];
+if(n.indexOf('sheller')>=0) return ['🌽','#f1c40f'];
+if(n.indexOf('thresher')>=0) return ['🍚','#f5e6b8'];
+if(n.indexOf('baler')>=0) return ['🧺','#d97706'];
+if(n.indexOf('grater')>=0||n.indexOf('peeler')>=0||n.indexOf('cassava')>=0) return ['🥔','#d9b382'];
+if(n.indexOf('dryer')>=0) return ['🔥','#ea580c'];
+if(n.indexOf('cold box')>=0||n.indexOf('cold')>=0) return ['❄️','#0284c7'];
+if(n.indexOf('cocoa')>=0) return ['🍫','#6b3a1f'];
+if(n.indexOf('yam')>=0) return ['🍠','#e67e22'];
+if(n.indexOf('maize')>=0||n.indexOf('corn')>=0) return ['🌽','#f1c40f'];
+if(n.indexOf('tomato')>=0) return ['🍅','#e74c3c'];
+if(n.indexOf('pepper')>=0) return ['🌶','#c0392b'];
+if(n.indexOf('rice')>=0) return ['🍚','#f5e6b8'];
+if(n.indexOf('plantain')>=0||n.indexOf('banana')>=0) return ['🍌','#f9d423'];
+if(n.indexOf('palm')>=0) return ['🌴','#2ecc71'];
+if(n.indexOf('coffee')>=0) return ['☕','#8b4513'];
+if(n.indexOf('ginger')>=0) return ['🫚','#e67e22'];
+if(n.indexOf('onion')>=0) return ['🧅','#9b59b6'];
+if(n.indexOf('potato')>=0) return ['🥔','#d9b382'];
+if(n.indexOf('vegetable')>=0) return ['🥬','#27ae60'];
+if(n.indexOf('fruit')>=0) return ['🍎','#e74c3c'];
+if(n.indexOf('fish')>=0) return ['🐟','#3498db'];
+return ['🌾','#1a8a3d'];}
 function nav(){var el=document.getElementById('bottomnav'); if(!el) return; if(!user){el.style.display='none'; el.innerHTML=''; return;} el.style.display=''; el.innerHTML='<button onclick="setTab(\'Home\')">Home</button><button onclick="setTab(\'Marketplace\')">Market</button><button onclick="setTab(\'Farm Mechanization\')">Tractors</button><button onclick="setTab(\'Wallet\')">Wallet</button><button onclick="setTab(\'Messages\')">Messages</button><button onclick="setTab(\'More\')">More</button>';}
 function hideTopBarForGate(){try{var h=document.querySelector('header'); if(h){var kids=h.children; for(var i=1;i<kids.length;i++){kids[i].style.display=user?'':'none';}} var b=document.getElementById('bellBtn'); if(b) b.style.display=user?'':'none'; var c=document.getElementById('cartBtn'); if(c) c.style.display=user?'':'none'; var co=document.getElementById('checkoutBtn'); if(co) co.style.display=user?'':'none'; var wp=document.querySelector('.wallet-pill'); if(wp) wp.style.display=user?'':'none'; var ml=document.getElementById('modeLabel'); if(ml) ml.style.display=user?'':'none'; var mn=document.getElementById('modeNotice'); if(mn) mn.style.display='none'; var dn=document.getElementById('demoNotice'); if(dn) dn.style.display='none'; try{var allN=document.querySelectorAll('[id*=demo],[id*=Demo]'); for(var j=0;j<allN.length;j++){if(allN[j].textContent&&allN[j].textContent.indexOf('Demo Mode')>=0){allN[j].style.display='none';}}}catch(e2){} if(ml){if(window.Pi){ml.textContent='Pi \u2022 Testnet'; ml.style.display='';} else {ml.style.display='none';}}}catch(e){}}
 function setTab(t){tab=t;render();}

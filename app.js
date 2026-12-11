@@ -11,7 +11,17 @@ function addCart(it){cart.push({crop:it.crop||it.name,name:it.crop||it.name,pric
 var PI_OAUTH_CLIENT_ID='JRfpIBGXqgZPtJlBi4M40sucGowFUfyS2kuE9Cq7ZSs';
 try{if(window.Pi){Pi.init({version:'2.0',sandbox:true});}}catch(e){}
 function signIn(){if(window.Pi&&Pi.authenticate){Pi.authenticate(['username','payments'],function(auth){user={username:auth.user.username,uid:auth.user.uid,accessToken:auth.accessToken};render();}).catch(function(){user={username:'demo_pioneer'};alert('Pi Sign-in failed, using demo mode. Open via Pi Browser.');render();});return;}user={username:'demo_pioneer'};alert('Web mode: signed in as demo_pioneer. Open via PiNet / Pi Browser for real Pi Sign-in (Client ID configured).');render();}
-function checkout(){if(!cart.length){alert('Cart empty');return;} var total=0; cart.forEach(function(c){total+=c.pricePi*c.qty;}); document.getElementById('payStatus').textContent='Order total '+total.toFixed(2)+' pi - Demo Mode. In Pi Browser this calls Pi.createPayment.'; }
+function checkout(){if(!cart.length){alert('Cart empty');return;} var total=0; cart.forEach(function(c){total+=c.pricePi*c.qty;}); total=Number(total.toFixed(4)); if(!window.Pi||!Pi.createPayment){alert('Open this in Pi Browser to pay with real Testnet Pi. Total: '+total+' pi');return;}
+fetch('/api/orders',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({items:cart,buyerUsername:user?user.username:'anonymous',delivery:{address:(document.getElementById('deliveryInput')||{}).value||''}})})
+.then(function(r){return r.json();}).then(function(order){
+  var orderId=order.id;
+  Pi.createPayment({amount:total,memo:'TerraHarvest order '+orderId,metadata:{orderId:orderId}},{
+    onReadyForServerApproval:function(paymentId){ return fetch('/api/payments/approve',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({paymentId:paymentId,orderId:orderId})}).then(function(r){return r.json();}); },
+    onReadyForServerCompletion:function(paymentId,txid){ return fetch('/api/payments/complete',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({paymentId:paymentId,txid:txid,orderId:orderId})}).then(function(r){return r.json();}).then(function(){ cart=[]; upd(); alert('Payment complete! Escrow HELD - '+total+' pi. Order '+orderId); render(); }); },
+    onCancel:function(){ alert('Payment cancelled'); },
+    onError:function(e){ alert('Payment error: '+(e&&e.message||e)); }
+  });
+}).catch(function(e){ alert('Order error: '+e.message); }); }
 function submitRegister(ev){ev.preventDefault(); var f=new FormData(ev.target); var d={}; f.forEach(function(v,k){d[k]=v;}); var regId='TH-REG-'+Math.floor(1000+Math.random()*9000); var out='<div class="card"><h3>Registered!</h3><p>Registration ID: <b>'+regId+'</b></p><p>'+esc(d.fullName||'')+' - '+esc(d.role||'')+' - '+esc(d.location||'')+'</p><p>Your listing / request is saved. Pi-only payments.</p></div>'; document.getElementById('regResult').innerHTML=out; notifs.unshift({t:'Registration received',d:'Welcome - '+regId}); upd(); window.scrollTo(0,0); return false;}
 function submitRequest(ev){ev.preventDefault(); var f=new FormData(ev.target); var d={}; f.forEach(function(v,k){d[k]=v;}); var req={id:'REQ-'+Math.floor(1000+Math.random()*9000),type:d.type,product:d.product,qty:d.qty,pricePi:d.pricePi,location:d.location,poster:user?user.username:'You',piUser:'@you',date:'2026-12-10',notes:d.notes||''}; if(window.TERRA_DATA && window.TERRA_DATA.requests){window.TERRA_DATA.requests.unshift(req);} notifs.unshift({t:'Request posted',d:req.product+' - '+req.location}); upd(); render(); alert('Request posted!'); return false;}
 function render(){var m=document.getElementById('main'); if(!m) return; var html='';

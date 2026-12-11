@@ -1,12 +1,13 @@
-// TERRA DEMO-BANNER KILLER - runs always, not just after sign-in
-(function(){function kill(){try{
-var els=document.querySelectorAll('body *'); for(var i=0;i<els.length;i++){var el=els[i]; if(!el.children||el.children.length===0) continue; var txt=(el.textContent||''); if(txt.indexOf('Android-first')>=0||txt.indexOf('Outside Pi Browser')>=0||txt.indexOf('Demo Mode')>=0){ if(el.id==='modeNotice'||el.id==='demoNotice'||txt.length<300){ el.style.display='none'; el.remove(); } } }
-var byId=['modeNotice','demoNotice','demoBanner','modeBanner']; for(var j=0;j<byId.length;j++){var n=document.getElementById(byId[j]); if(n){n.style.display='none'; n.remove();}}
-// Web mode -> Pi Testnet, always
+// TERRA DEMO-BANNER KILLER SAFE - only the banner leaf, never #main/#app/header/body
+(function(){function isProtected(el){if(!el||!el.id) return false; var id=el.id.toLowerCase(); return id==='main'||id==='app'||id==='root'||id==='content'||el.tagName==='BODY'||el.tagName==='HTML'||el.tagName==='HEADER'||el.tagName==='MAIN';}
+function kill(){try{
+var ids=['modeNotice','demoNotice','demoBanner','modeBanner']; for(var j=0;j<ids.length;j++){var n=document.getElementById(ids[j]); if(n&&!isProtected(n)){n.style.display='none'; n.remove();}}
+var els=document.querySelectorAll('body *'); for(var i=0;i<els.length;i++){var el=els[i]; if(isProtected(el)) continue; var txt=(el.textContent||'').trim(); if(txt.indexOf('Android-first')===0 && el.children.length<=1){ el.style.display='none'; el.remove(); } }
 var all=document.querySelectorAll('*'); for(var k=0;k<all.length;k++){ if(all[k].children.length===0 && all[k].textContent && all[k].textContent.trim()==='Web mode'){ all[k].textContent='Pi \u2022 Testnet'; } }
 }catch(e){}}
-kill(); setInterval(kill,500); document.addEventListener('DOMContentLoaded',kill); try{new MutationObserver(kill).observe(document.body,{childList:true,subtree:true});}catch(e2){}
+kill(); setInterval(kill,1000); document.addEventListener('DOMContentLoaded',kill);
 })();
+
 
 
 let user=null,cart=[],tab='Home',cat='All',q='',reqFilter='All',reqQ='';

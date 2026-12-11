@@ -1,3 +1,13 @@
+// TERRA DEMO-BANNER KILLER - runs always, not just after sign-in
+(function(){function kill(){try{
+var els=document.querySelectorAll('body *'); for(var i=0;i<els.length;i++){var el=els[i]; if(!el.children||el.children.length===0) continue; var txt=(el.textContent||''); if(txt.indexOf('Android-first')>=0||txt.indexOf('Outside Pi Browser')>=0||txt.indexOf('Demo Mode')>=0){ if(el.id==='modeNotice'||el.id==='demoNotice'||txt.length<300){ el.style.display='none'; el.remove(); } } }
+var byId=['modeNotice','demoNotice','demoBanner','modeBanner']; for(var j=0;j<byId.length;j++){var n=document.getElementById(byId[j]); if(n){n.style.display='none'; n.remove();}}
+// Web mode -> Pi Testnet, always
+var all=document.querySelectorAll('*'); for(var k=0;k<all.length;k++){ if(all[k].children.length===0 && all[k].textContent && all[k].textContent.trim()==='Web mode'){ all[k].textContent='Pi \u2022 Testnet'; } }
+}catch(e){}}
+kill(); setInterval(kill,500); document.addEventListener('DOMContentLoaded',kill); try{new MutationObserver(kill).observe(document.body,{childList:true,subtree:true});}catch(e2){}
+})();
+
 
 let user=null,cart=[],tab='Home',cat='All',q='',reqFilter='All',reqQ='';
 let notifs=[{t:'Order paid - Escrow held',d:'Cocoa - 12.50 pi'},{t:'Mechanization booked',d:'Drone Sprayer 30L - tomorrow'},{t:'New message',d:'Seller: Cocoa ready for pickup'}];

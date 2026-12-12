@@ -190,7 +190,7 @@ fetch('/api/orders',{method:'POST',headers:{'Content-Type':'application/json'},b
 .then(function(r){return r.json();}).then(function(order){
   var orderId=order.id;
   Pi.createPayment({amount:total,memo:'TerraHarvest order '+orderId,metadata:{orderId:orderId}},{
-    onReadyForServerApproval:function(paymentId){ return fetch('/api/payments/approve',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({paymentId:paymentId,orderId:orderId})}).then(function(r){return r.text().then(function(txt){alert('Approve server answered: HTTP '+r.status+' — '+txt.slice(0,200)); try{return JSON.parse(txt);}catch(e){return {};} });}).catch(function(e){alert('Approve FAILED to reach server: '+e.message); throw e;}); },
+    onReadyForServerApproval:function(paymentId){ return fetch('/api/payments/approve',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({paymentId:paymentId,orderId:orderId})}).then(function(r){return r.text().then(function(txt){try{return JSON.parse(txt);}catch(e){return {};} });}).catch(function(e){alert('Approve FAILED to reach server: '+e.message); throw e;}); },
     onReadyForServerCompletion:function(paymentId,txid){ return fetch('/api/payments/complete',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({paymentId:paymentId,txid:txid,orderId:orderId})}).then(function(r){return r.json();}).then(function(){ cart=[]; upd(); alert('Payment complete! Escrow HELD - '+total+' pi. Order '+orderId); render(); }); },
     onCancel:function(){ alert('Payment cancelled'); },
     onError:function(e){ alert('Payment error: '+(e&&e.message||e)); },

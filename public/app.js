@@ -636,3 +636,84 @@ nav();render();upd();
   try{ window.__thRegistered=loadReg(); }catch(e){}
   setTimeout(function(){ reconcile(); applyRegisterTab(); },800);
 })();
+// REGISTER + ORDERS v6: Mine trusts the local copy. Server memory wipes can no longer erase you.
+// - Every registration + order is saved on the phone (per Pi user).
+// - Mine: if the server says "Register first" but a local registration exists, show the local dashboard.
+// - On login, a local registration the server lost is re-sent to the server automatically.
+(function(){
+  function me(){ try{ return (window.user&&window.user.username)||''; }catch(e){ return ''; } }
+  function keyReg(u){ return 'th_reg_' + (u||'anon'); }
+  function keyOrd(u){ return 'th_orders_' + (u||'anon'); }
+  function loadReg(u){ try{ var raw=localStorage.getItem(keyReg(u||me())); return raw?JSON.parse(raw):null; }catch(e){ return null; } }
+  function saveReg(d){ try{ if(!d) return; var u=d.piUser||d.username||me(); localStorage.setItem(keyReg(u), JSON.stringify(d)); window.__thRegistered=d; }catch(e){} }
+  function loadOrders(u){ try{ var raw=localStorage.getItem(keyOrd(u||me())); var a=raw?JSON.parse(raw):[]; return Array.isArray(a)?a:[]; }catch(e){ return []; } }
+  function saveOrders(a){ try{ localStorage.setItem(keyOrd(me()), JSON.stringify(a||[])); }catch(e){} }
+  function fmt(n){ var x=Number(n); if(isNaN(x)) x=0; return (Math.round(x*10000000)/10000000).toString(); }
+  function esc2(s){ try{ return esc(s); }catch(e){ var d=document.createElement('div'); d.textContent=String(s==null?'':s); return d.innerHTML; } }
+  // 1) Capture registrations + orders going to the server, and dashboard answers coming back.
+  try{
+    if(typeof window.fetch==='function' && !window.fetch.__thSync6){
+      var origFetch=window.fetch;
+      var wrappedFetch=function(url,opts){
+        try{
+          if(typeof url==='string' && opts && String(opts.method||'').toUpperCase()==='POST' && opts.body){
+            if(url.indexOf('/api/registrations')>=0){
+              var d=JSON.parse(opts.body); d._savedAt=new Date().toISOString().slice(0,10); saveReg(d);
+            } else if(url.indexOf('/api/orders')>=0){
+              var o=JSON.parse(opts.body); o._date=new Date().toISOString().slice(0,10);
+              var list=loadOrders(); list.unshift(o); saveOrders(list.slice(0,200));
+            }
+          }
+        }catch(e){}
+        var p=origFetch.apply(this,arguments);
+        try{
+          if(typeof url==='string' && url.indexOf('/api/my/dashboard')>=0){
+            p=p.then(function(r){
+              try{ r.clone().json().then(function(d){ if(d&&d.registration){ d.registration.piUser=d.registration.piUser||me(); saveReg(d.registration); } }).catch(function(){}); }catch(e){}
+              return r;
+            });
+          }
+        }catch(e){}
+        return p;
+      };
+      wrappedFetch.__thSync6=true;
+      window.fetch=wrappedFetch;
+    }
+  }catch(e){}
+  // 2) Mine: if the server says "Register first" but we have a local registration, show the LOCAL dashboard.
+  function localDashboard(){
+    try{
+      var box=document.getElementById('mineData'); if(!box) return false;
+      if(box.innerHTML.indexOf('Register first')<0) return false;
+      var reg=loadReg(); if(!reg) return false;
+      var orders=loadOrders();
+      var total=0; orders.forEach(function(o){ total+=Number(o.total||0); });
+      var rows=orders.length?orders.map(function(o){
+        var items=(o.items||[]).map(function(it){ return esc2(it.crop||it.name||'')+' ('+fmt(it.qty||1)+' '+(it.thUnitShort||'kg')+')'; }).join(', ');
+        return '<div style="padding:6px 0;border-bottom:1px solid #eee">'+esc2(o._date||'')+' - '+(items||'Order')+' - <b>'+fmt(o.total)+' pi</b> - '+esc2(o.status||o.ref||'')+'</div>';
+      }).join(''):'<p>No orders yet.</p>';
+      box.innerHTML='<h3>Already registered</h3><p><b>'+esc2(reg.fullName||'')+'</b> - '+esc2(reg.role||'')+' - '+esc2(reg.location||'')+'</p><p>'+esc2(reg.product||'')+' - '+(reg.quantityKg||reg.qty||'')+' kg - '+fmt(reg.pricePi)+' pi/kg</p><p>Pi user: <b>@'+esc2(reg.piUser||me())+'</b></p><p><b>'+orders.length+' orders - '+fmt(total)+' pi total</b></p>'+rows+'<p style="font-size:12px;color:#666">Shown from your saved copy — the server lost this record on its last restart, so it is being restored.</p>';
+      // Heal the server: re-send the registration it lost (once per session).
+      if(!sessionStorage.getItem('th_reg_healed')){
+        sessionStorage.setItem('th_reg_healed','1');
+        fetch('/api/registrations',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(reg)}).catch(function(){});
+      }
+      return true;
+    }catch(e){ return false; }
+  }
+  try{
+    if(typeof window.loadMyDashboard==='function' && !window.loadMyDashboard.__thSync6){
+      var origDash=window.loadMyDashboard;
+      var wrappedDash=function(){
+        var out=origDash.apply(this,arguments);
+        setTimeout(localDashboard,700);
+        setTimeout(localDashboard,1800);
+        return out;
+      };
+      wrappedDash.__thSync6=true;
+      window.loadMyDashboard=wrappedDash;
+    }
+  }catch(e){}
+  try{ window.__thRegistered=loadReg(); }catch(e){}
+  setTimeout(function(){ try{ if(typeof loadMyDashboard==='function'){} }catch(e){} },0);
+})();

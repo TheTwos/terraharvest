@@ -250,3 +250,47 @@ try{var co=document.getElementById('checkoutBtn'); if(co) co.onclick=checkout;}c
 try{if(!window.__terraCartBellDelegated){window.__terraCartBellDelegated=true; document.addEventListener('click',function(e){var cb=e.target&&e.target.closest?e.target.closest('#cartBtn'):null; if(cb){e.preventDefault(); e.stopPropagation(); openCart(); return;} var bl=e.target&&e.target.closest?e.target.closest('#bellBtn'):null; if(bl){e.preventDefault(); e.stopPropagation(); openNotifs(); return;}},true);}}catch(e){}
 try{if(!document.getElementById('terra-landscape-css')){var st=document.createElement('style'); st.id='terra-landscape-css'; st.textContent='body{background:#f0fdf4 !important} header{background:#16a34a !important} .card{background:#ffffff !important} .landscape-card{display:flex !important; gap:12px; align-items:center; text-align:left; padding:10px 12px !important}.landscape-card .thumb{background:#ffffff !important} .landscape-card .thumb img{width:100%;height:100%;object-fit:cover;filter:brightness(1.18) contrast(1.05) saturate(1.10)} .thumb img{filter:brightness(1.18) contrast(1.05) saturate(1.10)} #cartDrawer{z-index:9999 !important} #cartBtn{min-width:64px;min-height:52px;touch-action:manipulation;cursor:pointer;background:#2E7D32 !important;font-size:22px !important} .landscape-card .thumb{flex:0 0 72px !important; width:72px !important; height:72px !important} .landscape-card .thumb{flex:0 0 64px; width:64px; height:64px; border-radius:14px; color:#fff; display:flex; align-items:center; justify-content:center; font-size:30px}.landscape-card .l-body{flex:1; min-width:0; font-size:13px}.landscape-card .l-body h3{margin:0 0 3px; font-size:16px}.landscape-card .l-action{flex:0 0 auto} .card{font-size:14px} .card h2{font-size:20px} .card h3{font-size:16px} .card p{font-size:14px} button{font-size:14px; padding:10px 14px} #main h2{font-size:20px}'; document.head.appendChild(st);}}catch(e){}
 nav();render();upd();
+// REMOVE-BUILD-STAMP v3: MutationObserver kills the stamp text the instant it appears
+(function(){
+  function purge(root){
+    try{
+      var scope=root||document.body;
+      if(!scope) return;
+      if(scope.nodeType===3){
+        if((scope.nodeValue||'').indexOf('Build FINAL')>=0){ scope.nodeValue=scope.nodeValue.replace(/Build FINAL-1/g,''); }
+        return;
+      }
+      var el=document.getElementById('thBuildStamp');
+      if(el) el.remove();
+      var w=document.createTreeWalker(scope,NodeFilter.SHOW_TEXT,null,false);
+      var t;
+      while((t=w.nextNode())){
+        if((t.nodeValue||'').indexOf('Build FINAL')>=0){
+          t.nodeValue=t.nodeValue.replace(/Build FINAL-1/g,'').replace(/Build FINAL/g,'');
+        }
+      }
+    }catch(e){}
+  }
+  purge(document.body);
+  try{
+    var obs=new MutationObserver(function(muts){
+      muts.forEach(function(m){
+        m.addedNodes.forEach(function(n){ purge(n); });
+        if(m.type==='characterData'){ purge(m.target); }
+      });
+      purge(document.body);
+    });
+    obs.observe(document.documentElement,{childList:true,subtree:true,characterData:true});
+  }catch(e){}
+  try{
+    ['render','setTab','nav','upd'].forEach(function(fn){
+      if(typeof window[fn]==='function' && !window[fn].__stampKiller){
+        var orig=window[fn];
+        var wrapped=function(){ var out=orig.apply(this,arguments); purge(document.body); return out; };
+        wrapped.__stampKiller=true;
+        window[fn]=wrapped;
+      }
+    });
+  }catch(e){}
+  document.addEventListener('DOMContentLoaded',function(){ purge(document.body); });
+})();

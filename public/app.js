@@ -409,3 +409,151 @@ nav();render();upd();
   injectQty();
   setTimeout(injectQty,600);
 })();
+// QTY-ALIGN v4: calculator = full-width flex row under each card. Text column gets its width back.
+// Mechanization follows each machine's OWN unit: Days / Hectares / Hours. Produce stays Kg.
+(function(){
+  window.__thQtyFor = window.__thQtyFor || {};
+  window.__thMechQty = window.__thMechQty || {};
+  function fmt(n){ var x=Number(n); if(isNaN(x)) x=0; return (Math.round(x*10000000)/10000000).toString(); }
+  function prod(idx){ try{ return (window.TERRA_DATA&&window.TERRA_DATA.produce||[])[idx]; }catch(e){ return null; } }
+  function mech(idx){ try{ return (window.TERRA_DATA&&window.TERRA_DATA.mechanization||[])[idx]; }catch(e){ return null; } }
+  function mechUnit(it){
+    var u=String((it&&it.unit)||'').toLowerCase();
+    if(u.indexOf('hectare')>=0) return {label:'Hectares:', short:'ha'};
+    if(u.indexOf('day')>=0) return {label:'Days:', short:'day'};
+    if(u.indexOf('hour')>=0) return {label:'Hours:', short:'hr'};
+    return {label:'Qty:', short:'unit'};
+  }
+  function qtyFor(store,idx){ var v=Number(store[idx]); if(!v||v<=0) v=1; return v; }
+  // --- layout CSS: stop scattered lettering, keep title clear of the Cart/Bell buttons ---
+  try{
+    if(!document.getElementById('th-align4-css')){
+      var st=document.createElement('style');
+      st.id='th-align4-css';
+      st.textContent='.landscape-card{flex-wrap:wrap !important}.landscape-card .l-body{min-width:0}.landscape-card .l-body,.landscape-card .l-body *{word-break:normal !important;overflow-wrap:break-word !important;hyphens:none !important}#main h2{padding-right:150px !important;box-sizing:border-box}.th-qty-wrap{flex:0 0 100%;display:flex;gap:8px;align-items:center;padding:6px 2px 2px;flex-wrap:nowrap;border-top:1px solid #eef2ee;margin-top:2px}.th-qty-wrap label{white-space:nowrap;font-weight:700;font-size:13px}.th-qty-wrap input{width:90px;min-height:42px;text-align:center}.th-line-total{white-space:nowrap;font-weight:800;font-size:14px}';
+      document.head.appendChild(st);
+    }
+  }catch(e){}
+  function cleanOldRows(){
+    try{
+      document.querySelectorAll('.th-qty-input').forEach(function(inp){ var row=inp.parentNode; if(row&&row.parentNode) row.parentNode.removeChild(row); });
+      document.querySelectorAll('button[data-th-qty-done], button[data-th-qty3-done]').forEach(function(b){ b.removeAttribute('data-th-qty-done'); b.removeAttribute('data-th-qty3-done'); });
+    }catch(e){}
+  }
+  function injectQty(){
+    try{
+      cleanOldRows();
+      var btns=document.querySelectorAll('button[onclick*="addCartByIndex"], button[onclick*="addMechByIndex"]');
+      btns.forEach(function(btn){
+        if(btn.getAttribute('data-th-qty4-done')) return;
+        var m=(btn.getAttribute('onclick')||'').match(/add(?:Cart|Mech)ByIndex\((\d+)\)/);
+        if(!m) return;
+        var idx=Number(m[1]);
+        var isMech=(btn.getAttribute('onclick')||'').indexOf('addMechByIndex')>=0;
+        var item=isMech?mech(idx):prod(idx);
+        if(!item) return;
+        var price=Number(item.pricePi||0);
+        var store=isMech?window.__thMechQty:window.__thQtyFor;
+        var u=isMech?mechUnit(item):{label:'Kg:', short:'kg'};
+        btn.setAttribute('data-th-qty4-done','1');
+        var wrap=document.createElement('div');
+        wrap.className='th-qty-wrap';
+        wrap.innerHTML='<label>'+u.label+'</label><input type="number" class="th-qty-input" min="1" step="1" value="'+qtyFor(store,idx)+'"><span class="th-line-total"></span>';
+        var card=btn.closest('.card');
+        if(card) card.appendChild(wrap); else btn.parentNode.insertBefore(wrap,btn);
+        var input=wrap.querySelector('input');
+        var totalEl=wrap.querySelector('.th-line-total');
+        function refresh(){
+          var q=Number(input.value); if(!q||q<=0) q=1;
+          store[idx]=q;
+          totalEl.textContent='= '+fmt(q*price)+' pi';
+        }
+        input.addEventListener('input',refresh);
+        input.addEventListener('change',refresh);
+        refresh();
+      });
+    }catch(e){}
+  }
+  window.thSetCartQty=function(i,val){
+    try{
+      var q=Number(val); if(!q||q<=0) q=1;
+      if(cart[i]){ cart[i].qty=q; }
+      if(typeof upd==='function') upd();
+    }catch(e){}
+  };
+  try{
+    if(typeof window.addCartByIndex==='function' && !window.addCartByIndex.__thQty4){
+      var origAdd=window.addCartByIndex;
+      var wrappedAdd=function(i){
+        var q=qtyFor(window.__thQtyFor,i);
+        var before=cart.length;
+        var out=origAdd.apply(this,arguments);
+        try{ if(cart.length>before){ var item=cart[cart.length-1]; item.qty=q; item.thUnitShort='kg'; item.pricePi=Number(item.pricePi||((prod(i)||{}).pricePi||0)); } }catch(e){}
+        try{ if(typeof upd==='function') upd(); }catch(e){}
+        return out;
+      };
+      wrappedAdd.__thQty4=true;
+      window.addCartByIndex=wrappedAdd;
+    }
+  }catch(e){}
+  try{
+    if(typeof window.addMechByIndex==='function' && !window.addMechByIndex.__thQty4){
+      var origMech=window.addMechByIndex;
+      var wrappedMech=function(i){
+        var q=qtyFor(window.__thMechQty,i);
+        var before=cart.length;
+        var out=origMech.apply(this,arguments);
+        try{ if(cart.length>before){ var it=cart[cart.length-1]; it.qty=q; it.thUnitShort=mechUnit(mech(i)).short; it.pricePi=Number(it.pricePi||((mech(i)||{}).pricePi||0)); } }catch(e){}
+        try{ if(typeof upd==='function') upd(); }catch(e){}
+        return out;
+      };
+      wrappedMech.__thQty4=true;
+      window.addMechByIndex=wrappedMech;
+    }
+  }catch(e){}
+  try{
+    if(typeof window.upd==='function' && !window.upd.__thQty4){
+      var origUpd=window.upd;
+      var wrappedUpd=function(){
+        try{ origUpd.apply(this,arguments); }catch(e){}
+        try{
+          var ci=document.getElementById('cartItems');
+          if(ci){
+            if(!cart.length){ ci.innerHTML='Cart empty'; }
+            else{
+              var total=0;
+              ci.innerHTML=cart.map(function(c,i){
+                var q=Number(c.qty||1); var pr=Number(c.pricePi||0);
+                var line=q*pr; total+=line;
+                var nm=c.crop||c.name;
+                var short=c.thUnitShort;
+                if(!short){
+                  var isP=(window.TERRA_DATA&&window.TERRA_DATA.produce||[]).some(function(p){ return (p.crop||p.name)===nm; });
+                  if(isP) short='kg';
+                  else{
+                    var mm=(window.TERRA_DATA&&window.TERRA_DATA.mechanization||[]).find(function(p){ return (p.name||p.crop)===nm; });
+                    short=mm?mechUnit(mm).short:'unit';
+                  }
+                }
+                var qtyCell='<input type="number" min="1" step="1" value="'+q+'" onchange="thSetCartQty('+i+',this.value)" style="width:72px;min-height:36px;text-align:center"> '+short;
+                return '<div style="display:flex;gap:10px;align-items:center;padding:6px 0;border-bottom:1px solid #eee"><img src="'+productPhoto(nm)+'" onerror="this.style.display=\'none\'" style="width:56px;height:56px;object-fit:cover;border-radius:10px;background:#fff;filter:brightness(1.18) contrast(1.05) saturate(1.10)"><span style="flex:1">'+esc(nm)+'<br>'+qtyCell+' x '+fmt(pr)+' pi = <b>'+fmt(line)+' pi</b></span><button class="secondary" onclick="removeCart('+i+')">Remove</button></div>';
+              }).join('')+'<div style="text-align:right;font-weight:800;padding:8px 0">Total: '+fmt(total)+' pi</div>';
+            }
+          }
+        }catch(e){}
+      };
+      wrappedUpd.__thQty4=true;
+      window.upd=wrappedUpd;
+    }
+  }catch(e){}
+  try{
+    if(typeof window.render==='function' && !window.render.__thQty4){
+      var origRender=window.render;
+      var wrappedRender=function(){ var out=origRender.apply(this,arguments); injectQty(); return out; };
+      wrappedRender.__thQty4=true;
+      window.render=wrappedRender;
+    }
+  }catch(e){}
+  injectQty();
+  setTimeout(injectQty,600);
+})();

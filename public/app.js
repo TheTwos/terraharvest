@@ -557,3 +557,82 @@ nav();render();upd();
   injectQty();
   setTimeout(injectQty,600);
 })();
+// REGISTER-ONCE v5: registration is done once, remembered, and restored on every login.
+// - Captures the real submitted registration (fetch wrapper) and saves it locally per Pi user.
+// - Register tab shows "Already registered" with details instead of a blank form.
+// - On login, reconciles with the server: server record restores local copy; local copy re-POSTs if server missed it.
+(function(){
+  function me(){ try{ return (window.user&&window.user.username)||''; }catch(e){ return ''; } }
+  function key(u){ return 'th_reg_' + (u||'anon'); }
+  function loadReg(u){ try{ var raw=localStorage.getItem(key(u||me())); return raw?JSON.parse(raw):null; }catch(e){ return null; } }
+  function saveReg(d){ try{ if(!d) return; var u=d.piUser||d.username||me(); localStorage.setItem(key(u), JSON.stringify(d)); window.__thRegistered=d; }catch(e){} }
+  function fmt(n){ var x=Number(n); if(isNaN(x)) x=0; return (Math.round(x*10000000)/10000000).toString(); }
+  // 1) Capture the real registration POST (whatever the form sends) and save it locally.
+  try{
+    if(typeof window.fetch==='function' && !window.fetch.__thRegOnce){
+      var origFetch=window.fetch;
+      var wrappedFetch=function(url,opts){
+        try{
+          if(typeof url==='string' && url.indexOf('/api/registrations')>=0 && opts && String(opts.method||'').toUpperCase()==='POST' && opts.body){
+            var d=JSON.parse(opts.body);
+            d._savedAt=new Date().toISOString().slice(0,10);
+            saveReg(d);
+          }
+        }catch(e){}
+        return origFetch.apply(this,arguments);
+      };
+      wrappedFetch.__thRegOnce=true;
+      window.fetch=wrappedFetch;
+    }
+  }catch(e){}
+  // 2) Reconcile with the server once per session: server record restores local; local re-POSTs if server missed it.
+  function reconcile(){
+    try{
+      if(window.__thReconciled) return;
+      var u=me(); if(!u) return;
+      window.__thReconciled=true;
+      fetch('/api/my/dashboard?username='+encodeURIComponent(u)).then(function(r){ return r.json(); }).then(function(d){
+        var srv=d&&d.registration;
+        if(srv){ srv.piUser=srv.piUser||u; saveReg(srv); return; }
+        var local=loadReg(u);
+        if(local && !sessionStorage.getItem('th_reg_reposted')){
+          sessionStorage.setItem('th_reg_reposted','1');
+          fetch('/api/registrations',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(local)}).catch(function(){});
+        }
+      }).catch(function(){});
+    }catch(e){}
+  }
+  // 3) Register tab: already registered -> show details, not a blank form. Edit -> pre-filled form.
+  function applyRegisterTab(){
+    try{
+      if(typeof tab==='undefined' || tab!=='Register Now') return;
+      reconcile();
+      var saved=loadReg();
+      if(!saved) return;
+      var form=document.querySelector('form[onsubmit*="submitRegister"]');
+      if(!form) return;
+      if(window.__thEditReg){
+        window.__thEditReg=false;
+        Object.keys(saved).forEach(function(k){
+          var inp=form.querySelector('[name="'+k+'"]');
+          if(inp && saved[k]!=null && saved[k]!=='') inp.value=saved[k];
+        });
+        return;
+      }
+      var card=document.createElement('div');
+      card.className='card';
+      card.innerHTML='<h3>Already registered</h3><p>You registered once — no need to register again.</p><p><b>'+esc(saved.fullName||'')+'</b> - '+esc(saved.role||'')+' - '+esc(saved.location||'')+'</p><p>'+esc(saved.product||'')+' • '+(saved.quantityKg||saved.qty||'')+' kg • '+fmt(saved.pricePi)+' pi/kg</p><p>Pi user: <b>@'+esc(saved.piUser||me())+'</b>'+(saved._savedAt?' • Saved: '+esc(saved._savedAt):'')+'</p><p><button onclick="setTab(\'My Dashboard\')">Go to Mine</button> <button class="secondary" onclick="window.__thEditReg=true; render();">Edit registration</button></p>';
+      form.parentNode.replaceChild(card, form);
+    }catch(e){}
+  }
+  try{
+    if(typeof window.render==='function' && !window.render.__thRegOnce){
+      var origRender=window.render;
+      var wrappedRender=function(){ var out=origRender.apply(this,arguments); applyRegisterTab(); return out; };
+      wrappedRender.__thRegOnce=true;
+      window.render=wrappedRender;
+    }
+  }catch(e){}
+  try{ window.__thRegistered=loadReg(); }catch(e){}
+  setTimeout(function(){ reconcile(); applyRegisterTab(); },800);
+})();

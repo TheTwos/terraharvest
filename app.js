@@ -252,3 +252,18 @@ nav();render();upd();
   setInterval(fix,1000);
   document.addEventListener('DOMContentLoaded',fix);
 })();
+// REMOVE-BUILD-STAMP: delete the temporary 'Build FINAL-1' debug stamp
+(function(){
+  function clean(){
+    try{
+      var el=document.getElementById('thBuildStamp');
+      if(el) el.remove();
+      document.querySelectorAll('*').forEach(function(n){
+        if(n.children.length===0 && (n.textContent||'').trim()==='Build FINAL-1'){ n.remove(); }
+      });
+    }catch(e){}
+  }
+  clean();
+  setInterval(clean,1000);
+  document.addEventListener('DOMContentLoaded',clean);
+})();

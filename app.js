@@ -295,3 +295,47 @@ nav();render();upd();
     }
   }catch(e){}
 })();
+// REMOVE-BUILD-STAMP v3: MutationObserver kills the stamp text the instant it appears
+(function(){
+  function purge(root){
+    try{
+      var scope=root||document.body;
+      if(!scope) return;
+      if(scope.nodeType===3){
+        if((scope.nodeValue||'').indexOf('Build FINAL')>=0){ scope.nodeValue=scope.nodeValue.replace(/Build FINAL-1/g,''); }
+        return;
+      }
+      var el=document.getElementById('thBuildStamp');
+      if(el) el.remove();
+      var w=document.createTreeWalker(scope,NodeFilter.SHOW_TEXT,null,false);
+      var t;
+      while((t=w.nextNode())){
+        if((t.nodeValue||'').indexOf('Build FINAL')>=0){
+          t.nodeValue=t.nodeValue.replace(/Build FINAL-1/g,'').replace(/Build FINAL/g,'');
+        }
+      }
+    }catch(e){}
+  }
+  purge(document.body);
+  try{
+    var obs=new MutationObserver(function(muts){
+      muts.forEach(function(m){
+        m.addedNodes.forEach(function(n){ purge(n); });
+        if(m.type==='characterData'){ purge(m.target); }
+      });
+      purge(document.body);
+    });
+    obs.observe(document.documentElement,{childList:true,subtree:true,characterData:true});
+  }catch(e){}
+  try{
+    ['render','setTab','nav','upd'].forEach(function(fn){
+      if(typeof window[fn]==='function' && !window[fn].__stampKiller){
+        var orig=window[fn];
+        var wrapped=function(){ var out=orig.apply(this,arguments); purge(document.body); return out; };
+        wrapped.__stampKiller=true;
+        window[fn]=wrapped;
+      }
+    });
+  }catch(e){}
+  document.addEventListener('DOMContentLoaded',function(){ purge(document.body); });
+})();

@@ -294,3 +294,118 @@ nav();render();upd();
   }catch(e){}
   document.addEventListener('DOMContentLoaded',function(){ purge(document.body); });
 })();
+// QTY-KG v2: built-in editable kg calculator. No fixed sample. Any kg typed recalculates live.
+// Card: type kg -> live line total. Cart: edit kg per line -> totals recalculate.
+(function(){
+  window.__thQtyFor = window.__thQtyFor || {};
+  function priceOf(idx){ try{ var p=(window.TERRA_DATA&&window.TERRA_DATA.produce||[])[idx]; return p?Number(p.pricePi):0; }catch(e){ return 0; } }
+  function qtyFor(idx){ var v=Number(window.__thQtyFor[idx]); if(!v||v<=0) v=1; return v; }
+  function fmt(n){ var x=Number(n); if(isNaN(x)) x=0; return (Math.round(x*10000000)/10000000).toString(); }
+  function injectQty(){
+    try{
+      if(typeof tab!=='undefined' && tab!=='Marketplace') return;
+      var btns=document.querySelectorAll('button[onclick*="addCartByIndex"]');
+      btns.forEach(function(btn){
+        if(btn.getAttribute('data-th-qty-done')) return;
+        var m=(btn.getAttribute('onclick')||'').match(/addCartByIndex\((\d+)\)/);
+        if(!m) return;
+        var idx=Number(m[1]);
+        btn.setAttribute('data-th-qty-done','1');
+        var wrap=document.createElement('div');
+        wrap.style.cssText='display:flex;gap:6px;align-items:center;margin-bottom:6px;';
+        wrap.innerHTML='<label style="font-size:13px;font-weight:700">Kg:</label><input type="number" class="th-qty-input" data-th-idx="'+idx+'" min="1" step="1" value="'+qtyFor(idx)+'" style="width:84px;min-height:40px;text-align:center"><span class="th-line-total" data-th-idx="'+idx+'" style="font-size:13px;font-weight:800"></span>';
+        btn.parentNode.insertBefore(wrap,btn);
+        var input=wrap.querySelector('input');
+        var totalEl=wrap.querySelector('.th-line-total');
+        function refresh(){
+          var q=Number(input.value); if(!q||q<=0) q=1;
+          window.__thQtyFor[idx]=q;
+          totalEl.textContent='= '+fmt(q*priceOf(idx))+' pi';
+        }
+        input.addEventListener('input',refresh);
+        input.addEventListener('change',refresh);
+        refresh();
+      });
+    }catch(e){}
+  }
+  // Cart-side editor: change kg inside the cart, totals recalculate
+  window.thSetCartQty=function(i,val){
+    try{
+      var q=Number(val); if(!q||q<=0) q=1;
+      if(cart[i]){ cart[i].qty=q; }
+      if(typeof upd==='function') upd();
+    }catch(e){}
+  };
+  try{
+    if(typeof window.addCartByIndex==='function' && !window.addCartByIndex.__thQty2){
+      var origAdd=window.addCartByIndex;
+      var wrappedAdd=function(i){
+        var q=qtyFor(i);
+        var before=cart.length;
+        var out=origAdd.apply(this,arguments);
+        try{
+          if(cart.length>before){
+            var item=cart[cart.length-1];
+            item.qty=q;
+            item.pricePi=Number(item.pricePi||priceOf(i));
+          }
+        }catch(e){}
+        try{ if(typeof upd==='function') upd(); }catch(e){}
+        return out;
+      };
+      wrappedAdd.__thQty2=true;
+      window.addCartByIndex=wrappedAdd;
+    }
+  }catch(e){}
+  try{
+    if(typeof window.addMechByIndex==='function' && !window.addMechByIndex.__thQty2){
+      var origMech=window.addMechByIndex;
+      var wrappedMech=function(){
+        var before=cart.length;
+        var out=origMech.apply(this,arguments);
+        try{ if(cart.length>before){ var it=cart[cart.length-1]; if(!it.qty) it.qty=1; } }catch(e){}
+        return out;
+      };
+      wrappedMech.__thQty2=true;
+      window.addMechByIndex=wrappedMech;
+    }
+  }catch(e){}
+  try{
+    if(typeof window.upd==='function' && !window.upd.__thQty2){
+      var origUpd=window.upd;
+      var wrappedUpd=function(){
+        try{ origUpd.apply(this,arguments); }catch(e){}
+        try{
+          var ci=document.getElementById('cartItems');
+          if(ci){
+            if(!cart.length){ ci.innerHTML='Cart empty'; }
+            else{
+              var total=0;
+              ci.innerHTML=cart.map(function(c,i){
+                var q=Number(c.qty||1); var pr=Number(c.pricePi||0);
+                var line=q*pr; total+=line;
+                var isProduce=(window.TERRA_DATA&&window.TERRA_DATA.produce||[]).some(function(p){ return (p.crop||p.name)===(c.crop||c.name); });
+                var qtyCell=isProduce
+                  ? '<input type="number" min="1" step="1" value="'+q+'" onchange="thSetCartQty('+i+',this.value)" style="width:72px;min-height:36px;text-align:center"> kg'
+                  : fmt(q)+' unit';
+                return '<div style="display:flex;gap:10px;align-items:center;padding:6px 0;border-bottom:1px solid #eee"><img src="'+productPhoto(c.crop||c.name)+'" onerror="this.style.display=\'none\'" style="width:56px;height:56px;object-fit:cover;border-radius:10px;background:#fff;filter:brightness(1.18) contrast(1.05) saturate(1.10)"><span style="flex:1">'+esc(c.crop||c.name)+'<br>'+qtyCell+' x '+fmt(pr)+' pi = <b>'+fmt(line)+' pi</b></span><button class="secondary" onclick="removeCart('+i+')">Remove</button></div>';
+              }).join('')+'<div style="text-align:right;font-weight:800;padding:8px 0">Total: '+fmt(total)+' pi</div>';
+            }
+          }
+        }catch(e){}
+      };
+      wrappedUpd.__thQty2=true;
+      window.upd=wrappedUpd;
+    }
+  }catch(e){}
+  try{
+    if(typeof window.render==='function' && !window.render.__thQty2){
+      var origRender=window.render;
+      var wrappedRender=function(){ var out=origRender.apply(this,arguments); injectQty(); return out; };
+      wrappedRender.__thQty2=true;
+      window.render=wrappedRender;
+    }
+  }catch(e){}
+  injectQty();
+  setTimeout(injectQty,600);
+})();

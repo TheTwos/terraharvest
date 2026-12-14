@@ -267,3 +267,31 @@ nav();render();upd();
   setInterval(clean,1000);
   document.addEventListener('DOMContentLoaded',clean);
 })();
+// REMOVE-BUILD-STAMP v2: kill stamp by text, and wrap render() so it never returns
+(function(){
+  function clean(){
+    try{
+      var el=document.getElementById('thBuildStamp');
+      if(el) el.remove();
+      var w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT,null,false);
+      var nodes=[]; var n;
+      while((n=w.nextNode())){ if((n.nodeValue||'').indexOf('Build FINAL-1')>=0){ nodes.push(n); } }
+      nodes.forEach(function(t){
+        var p=t.parentNode;
+        while(p && p!==document.body && ['SPAN','B','I','EM','SMALL','FONT'].indexOf(p.tagName)>=0){ p=p.parentNode; }
+        if(p && p!==document.body){ p.style.display='none'; p.remove(); }
+      });
+    }catch(e){}
+  }
+  clean();
+  setInterval(clean,500);
+  document.addEventListener('DOMContentLoaded',clean);
+  try{
+    if(typeof render==='function' && !render.__stampWrapped){
+      var _r=render;
+      var wrapped=function(){ var out=_r.apply(this,arguments); clean(); return out; };
+      wrapped.__stampWrapped=true;
+      render=wrapped;
+    }
+  }catch(e){}
+})();

@@ -231,3 +231,24 @@ function loadOrders(){fetch('/api/orders').then(function(r){return r.json();}).t
 try{var bb=document.getElementById('bellBtn'); if(bb) bb.onclick=function(){setTab('Notifications');}; var cb=document.getElementById('cartBtn'); if(cb) cb.onclick=function(){document.getElementById('cartDrawer').style.display='block';upd();}; var co=document.getElementById('checkoutBtn'); if(co) co.onclick=checkout;}catch(e){}
 try{if(!document.getElementById('terra-landscape-css')){var st=document.createElement('style'); st.id='terra-landscape-css'; st.textContent='body{background:#f0fdf4 !important} header{background:#16a34a !important} .card{background:#ffffff !important} .landscape-card{display:flex !important; gap:12px; align-items:center; text-align:left; padding:10px 12px !important}.landscape-card .thumb img{width:100%;height:100%;object-fit:cover} .landscape-card .thumb{flex:0 0 64px; width:64px; height:64px; border-radius:14px; color:#fff; display:flex; align-items:center; justify-content:center; font-size:30px}.landscape-card .l-body{flex:1; min-width:0; font-size:13px}.landscape-card .l-body h3{margin:0 0 3px; font-size:16px}.landscape-card .l-action{flex:0 0 auto} .card{font-size:14px} .card h2{font-size:20px} .card h3{font-size:16px} .card p{font-size:14px} button{font-size:14px; padding:10px 14px} #main h2{font-size:20px}'; document.head.appendChild(st);}}catch(e){}
 nav();render();upd();
+// FIX-OVERLAP: dock Cart/Bell bar INSIDE the sticky header so it never covers content
+(function(){
+  function fix(){
+    try{
+      var bar=document.getElementById('thTopBar');
+      var h=document.querySelector('header');
+      if(!bar||!h) return;
+      if(bar.parentNode!==h){ h.appendChild(bar); }
+      bar.style.cssText='position:static;display:flex;gap:6px;align-items:center;flex:0 0 auto;margin-left:auto;';
+      var c=document.getElementById('cartBtn');
+      var b=document.getElementById('bellBtn');
+      [c,b].forEach(function(btn){
+        if(!btn) return;
+        btn.style.cssText='min-width:0;width:auto;min-height:38px;height:38px;font-size:16px;line-height:1;padding:6px 10px;background:#2E7D32;color:#fff;border:none;border-radius:10px;display:flex;align-items:center;gap:4px;';
+      });
+    }catch(e){}
+  }
+  fix();
+  setInterval(fix,1000);
+  document.addEventListener('DOMContentLoaded',fix);
+})();

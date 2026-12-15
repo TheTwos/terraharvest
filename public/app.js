@@ -12,7 +12,7 @@ kill(); setInterval(kill,1000); document.addEventListener('DOMContentLoaded',kil
 
 
 let user=null,cart=[],tab='Home',cat='All',q='',reqFilter='All',reqQ='';
-let
+let notifs=[];
 let threads=[{name:'Seller - Cocoa order',msgs:[{me:false,txt:'Cocoa ready, 500kg fermented.'},{me:true,txt:'Sending Pi payment now.'}]},{name:'Logistics - Cold-chain',msgs:[{me:false,txt:'Truck at 4C, GPS on. ETA 2pm.'}]}];
 function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
 function upd(){var cc=document.getElementById('cartCount'); if(cc) cc.textContent=cart.length; var nc=document.getElementById('notifCount'); if(nc) nc.textContent=notifs.length; var ci=document.getElementById('cartItems'); if(ci){ if(cart.length===0){ci.innerHTML='Cart empty';} else {ci.innerHTML=cart.map(function(c,i){return '<div style="display:flex;gap:10px;align-items:center;padding:6px 0;border-bottom:1px solid #eee"><img src="'+productPhoto(c.crop||c.name)+'" onerror="this.style.display=\'none\'" style="width:56px;height:56px;object-fit:cover;border-radius:10px;background:#fff;filter:brightness(1.18) contrast(1.05) saturate(1.10)"><span style="flex:1">'+esc(c.crop||c.name)+' - '+c.pricePi+' pi</span><button class="secondary" onclick="removeCart('+i+')">Remove</button></div>';}).join('');}}}

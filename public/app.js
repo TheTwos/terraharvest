@@ -164,7 +164,7 @@ if(n.indexOf('vegetable')>=0) return ['🥬','#27ae60'];
 if(n.indexOf('fruit')>=0) return ['🍎','#e74c3c'];
 if(n.indexOf('fish')>=0) return ['🐟','#3498db'];
 return ['🌾','#1a8a3d'];}
-function mechImageRaw(name){if((name||'').toLowerCase().indexOf('transplant')>=0)return '/img/transplanter.jpg';var n=(name||'').toLowerCase();
+function mechImageRaw(name){if((name||'').toLowerCase().indexOf('irrigation pump')>=0)return '/img/irrigation-pump.jpg';if((name||'').toLowerCase().indexOf('transplant')>=0)return '/img/transplanter.jpg';var n=(name||'').toLowerCase();
 if(n.indexOf('thresher')>=0) return '/img/thresher.jpg';
 if(n.indexOf('baler')>=0) return '/img/baler.jpg';
 if(n.indexOf('grater')>=0) return '/img/cassava-grater.jpg';

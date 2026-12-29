@@ -17,7 +17,7 @@ let threads=[{name:'Seller - Cocoa order',msgs:[{me:false,txt:'Cocoa ready, 500k
 function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
 function upd(){var cc=document.getElementById('cartCount'); if(cc) cc.textContent=cart.length; var nc=document.getElementById('notifCount'); if(nc) nc.textContent=notifs.length; var ci=document.getElementById('cartItems'); if(ci){ if(cart.length===0){ci.innerHTML='Cart empty';} else {ci.innerHTML=cart.map(function(c,i){return '<div style="display:flex;gap:10px;align-items:center;padding:6px 0;border-bottom:1px solid #eee"><img src="'+productPhoto(c.crop||c.name)+'" onerror="this.style.display=\'none\'" style="width:56px;height:56px;object-fit:cover;border-radius:10px;background:#fff;filter:brightness(1.18) contrast(1.05) saturate(1.10)"><span style="flex:1">'+esc(c.crop||c.name)+' - '+c.pricePi+' pi</span><button class="secondary" onclick="removeCart('+i+')">Remove</button></div>';}).join('');}}}
 function removeCart(i){cart.splice(i,1);upd();}
-function fastImg(p){return p?'https://wsrv.nl/?url=terraharvest.onrender.com'+p+'&w=640&q=65&output=jpg':p}function productPhoto(n){return fastImg(productPhotoRaw(n))}function mechImageRaw(n){return fastImg(mechImageRaw(n))}function productPhotoRaw(name){var n=(name||'').toLowerCase();
+function fastImg(p){return p?'https://wsrv.nl/?url=terraharvest.onrender.com'+p+'&w=480&q=60&output=jpg':p}function productPhoto(n){return fastImg(productPhotoRaw(n))}function mechImage(n){return fastImg(mechImageRaw(n))}function productPhotoRaw(name){var n=(name||'').toLowerCase();
 if(n.indexOf('turmeric')>=0&&n.indexOf('dried')>=0) return '/img/turmeric-dried.jpg';
 if(n.indexOf('coffee')>=0) return '/img/coffee.jpg';
 if(n.indexOf('cashew')>=0) return '/img/cashew.jpg';
@@ -58,7 +58,7 @@ if(n.indexOf('avocado')>=0) return 'http://getinfopedia.com/wp-content/uploads/2
 if(n.indexOf('cabbage')>=0) return '/img/auto10.jpg';
 if(n.indexOf('soybean')>=0) return '/img/auto11.jpg';
 if(n.indexOf('catfish')>=0) return '/img/auto12.png';
-if(n.indexOf('moringa')>=0) return '/img/auto13.jpg';
+if(n.indexOf('moringa')>=0) return '/img/moringa.jpg';
 if(n.indexOf('cocoyam')>=0) return 'https://bigsampsmarket.com/wp-content/uploads/2024/05/cocoyam-root.png';
 if(n.indexOf('cassava')>=0) return '/img/auto104.jpg';
 if(n.indexOf('pepper')>=0) return '/img/auto16.png';
@@ -164,7 +164,7 @@ if(n.indexOf('vegetable')>=0) return ['🥬','#27ae60'];
 if(n.indexOf('fruit')>=0) return ['🍎','#e74c3c'];
 if(n.indexOf('fish')>=0) return ['🐟','#3498db'];
 return ['🌾','#1a8a3d'];}
-function mechImage(name){var n=(name||'').toLowerCase();
+function mechImageRaw(name){var n=(name||'').toLowerCase();
 if(n.indexOf('thresher')>=0) return '/img/thresher.jpg';
 if(n.indexOf('baler')>=0) return '/img/baler.jpg';
 if(n.indexOf('grater')>=0) return '/img/cassava-grater.jpg';

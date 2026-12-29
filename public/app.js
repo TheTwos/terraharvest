@@ -18,6 +18,7 @@ function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').repl
 function upd(){var cc=document.getElementById('cartCount'); if(cc) cc.textContent=cart.length; var nc=document.getElementById('notifCount'); if(nc) nc.textContent=notifs.length; var ci=document.getElementById('cartItems'); if(ci){ if(cart.length===0){ci.innerHTML='Cart empty';} else {ci.innerHTML=cart.map(function(c,i){return '<div style="display:flex;gap:10px;align-items:center;padding:6px 0;border-bottom:1px solid #eee"><img src="'+productPhoto(c.crop||c.name)+'" onerror="this.style.display=\'none\'" style="width:56px;height:56px;object-fit:cover;border-radius:10px;background:#fff;filter:brightness(1.18) contrast(1.05) saturate(1.10)"><span style="flex:1">'+esc(c.crop||c.name)+' - '+c.pricePi+' pi</span><button class="secondary" onclick="removeCart('+i+')">Remove</button></div>';}).join('');}}}
 function removeCart(i){cart.splice(i,1);upd();}
 function productPhoto(name){var n=(name||'').toLowerCase();
+if(n.indexOf('turmeric (fresh)')>=0) return '/img/turmeric-fresh.png';
 if(n.indexOf('irish potato')>=0) return 'https://theclassychapter.com/wp-content/uploads/2025/03/Irish_Potatoes.png';
 if(n.indexOf('sweet potato')>=0) return 'https://chowhound.com/img/gallery/are-sprouted-sweet-potatoes-safe-to-eat/l-intro-1779404229.jpg';
 if(n.indexOf('bitter leaf')>=0) return 'https://www.naijafoodstuff.ng/cdn/shop/files/Bitterleaf_1024x1024.png?v=1772621540';
@@ -141,12 +142,15 @@ if(n.indexOf('fruit')>=0) return ['🍎','#e74c3c'];
 if(n.indexOf('fish')>=0) return ['🐟','#3498db'];
 return ['🌾','#1a8a3d'];}
 function mechImage(name){var n=(name||'').toLowerCase();
-if(n.indexOf('ginger washing')>=0) return 'https://ikrorwxhknlilm5p-static.micyjz.com/cloud/liBprKqrloSRmkopipjojp/6.jpg';
-if(n.indexOf('turmeric polishing')>=0) return 'https://www.kisan24.in/images/category/8.jpg';
-if(n.indexOf('solar tunnel')>=0) return 'https://www.magharibigreenhouses.co.ke/images/solar-drier/solar-dryer-exterior.webp?v=20260604-solar';
-if(n.indexOf('cassava lifter')>=0) return 'https://image.sourcingai.com/202f0j00QSaijstHqIfL/2-Rows-Cassava-Harvesting-Machine-Cassava-Tapioca-Harvester.jpg';
-if(n.indexOf('hammer mill')>=0) return 'https://www.feedmakingmachines.com/wp-content/uploads/2022/03/feed_hammer_mill-5.webp';
-if(n.indexOf('palm oil press')>=0) return 'https://www.palmoilextractionmachine.com/uploads/160128/1-16012QJ254192.jpg';
+if(n.indexOf('boom sprayer')>=0) return '/img/boom-sprayer.webp';
+if(n.indexOf('combine harvester')>=0) return '/img/combine-harvester.jpg';
+if(n.indexOf('solar irrigation')>=0) return '/img/solar-irrigation.jpg';
+if(n.indexOf('ginger washing')>=0) return '/img/ginger-washer.jpg';
+if(n.indexOf('turmeric polishing')>=0) return '/img/turmeric-polisher.jpg';
+if(n.indexOf('solar tunnel')>=0) return '/img/solar-tunnel.webp';
+if(n.indexOf('cassava lifter')>=0) return '/img/cassava-lifter.jpg';
+if(n.indexOf('hammer mill')>=0) return '/img/hammer-mill.jpg';
+if(n.indexOf('palm oil press')>=0) return '/img/palm-oil-press.jpg';
 if(n.indexOf('cold')>=0) return 'https://cms.farmbizafrica.com/wp-content/uploads/2021/06/soko_fresh_Kenya-1-768x616.jpg';
 if(n.indexOf('pivot')>=0) return 'https://www.faidalnaamgroup.com/wp-content/uploads/2021/05/img-2-min.jpg';
 if(n.indexOf('trailer')>=0||n.indexOf('cart')>=0) return 'https://i.ibb.co/vBpc9jH/mftrailer-gallery2.jpg';
